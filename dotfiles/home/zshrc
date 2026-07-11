@@ -127,7 +127,6 @@ export LESS=-FRX
 alias ls='ls --color=auto -G'
 
 # alias overrides ##########################################################
-alias g='goland .'
 alias gl='git pull --ff-only'
 alias gpo='git push -u origin "$(git_current_branch)"'
 func list-funcs() {
