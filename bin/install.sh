@@ -113,6 +113,8 @@ fi
 # MacOS ####################################################################
 
 if [ ${OS_DIST} = "Apple" ]; then
+    export HOMEBREW_NO_ASK=1
+
     if [ "$(uname -m)" = "x86_64" ]; then
         brew_prefix=/usr/local
     else

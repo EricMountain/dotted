@@ -80,6 +80,7 @@ fi
 # Bats test framework ######################################################
 if [ "${OS_DIST}" = "Apple" ]; then
     export BATS_LIB_PATH=/opt/homebrew/lib
+    export HOMEBREW_NO_ASK=1
 fi
 
 # direnv ###################################################################
