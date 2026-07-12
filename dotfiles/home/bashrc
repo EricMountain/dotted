@@ -210,6 +210,8 @@ alias gmra='git machete traverse -yW'
 # git machete new branch
 alias gmnb='git machete add -y'
 
+alias R='R --no-save --no-restore'
+
 # Get the list of containers running on a node using host-net
 _kube-get-node-hostnet-containers() {
   kubectl get pods -A --field-selector spec.nodeName=$1 -ojson | jq '.items[] | select( .spec.hostNetwork == true ) | .spec.containers[].name'
