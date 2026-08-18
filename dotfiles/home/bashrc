@@ -238,3 +238,25 @@ _kube-new-worktree() {
     cd ~/dev/go/kubernetes-$1/go/src/k8s.io/kubernetes
 }
 alias kube-new-worktree='_kube-new-worktree'
+
+# Datadog stuff that leaks #################################################
+
+if [[ -n "$DATADOG_ROOT" ]] ; then
+
+# BEGIN SCFW MANAGED BLOCK
+alias npm="scfw run npm"
+alias pip="scfw run pip"
+alias poetry="scfw run poetry"
+export SCFW_DD_AGENT_LOG_PORT="10365"
+export SCFW_DD_LOG_LEVEL="ALLOW"
+export SCFW_HOME="/Users/eric.mountain/.scfw"
+# END SCFW MANAGED BLOCK
+
+# Added by Yarn Switch
+source "/Users/eric.mountain/.yarn/switch/env"
+
+# Trajectory - AI coding agent observability
+export PATH="/Users/eric.mountain/.trajectory/bin:$PATH"
+
+fi
+# End of Datadog pieces that leak ##########################################
