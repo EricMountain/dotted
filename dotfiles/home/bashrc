@@ -239,6 +239,9 @@ _kube-new-worktree() {
 }
 alias kube-new-worktree='_kube-new-worktree'
 
+# Avoid op reporting "No accounts configured for use with 1Password CLI"
+export OP_BIOMETRIC_UNLOCK_ENABLED=true
+
 # Datadog stuff that leaks #################################################
 
 if [[ -n "$DATADOG_ROOT" ]] ; then
