@@ -261,5 +261,9 @@ source "/Users/eric.mountain/.yarn/switch/env"
 # Trajectory - AI coding agent observability
 export PATH="/Users/eric.mountain/.trajectory/bin:$PATH"
 
+if [ -n "${BASH_VERSION-}" ] || [ -z "${ZSH_VERSION-}" ] && [ -z "${FISH_VERSION-}" ]; then
+__dogbrew_r=${PATH-}; __dogbrew_p=; if [ -n "$__dogbrew_r" ]; then __dogbrew_r=$__dogbrew_r:; while [ -n "$__dogbrew_r" ]; do __dogbrew_d=${__dogbrew_r%%:*}; __dogbrew_r=${__dogbrew_r#*:}; case "$__dogbrew_d" in '/opt/dogbrew/shims/bin'|'/opt/dogbrew/bin') continue ;; esac; __dogbrew_p=$__dogbrew_p:$__dogbrew_d; done; fi; PATH='/opt/dogbrew/shims/bin':'/opt/dogbrew/bin'"$__dogbrew_p"; export PATH; unset __dogbrew_r __dogbrew_p __dogbrew_d; if [ -d '/opt/dogbrew/etc/bash_completion.d' ]; then for __dogbrew_c in '/opt/dogbrew/etc/bash_completion.d'/*; do [ -r "$__dogbrew_c" ] && . "$__dogbrew_c"; done; unset __dogbrew_c; fi; if [ -d '/opt/dogbrew/share/bash-completion/completions' ]; then for __dogbrew_c in '/opt/dogbrew/share/bash-completion/completions'/*; do [ -r "$__dogbrew_c" ] && . "$__dogbrew_c"; done; unset __dogbrew_c; fi; case ":${MANPATH-}:" in *:'/opt/dogbrew/share/man':*) ;; *) export MANPATH='/opt/dogbrew/share/man':${MANPATH-} ;; esac # dogbrew shell setup
+fi
+
 fi
 # End of Datadog pieces that leak ##########################################
