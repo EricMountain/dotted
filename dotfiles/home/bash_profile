@@ -1,0 +1,2 @@
+# ~/.bash_profile: login shells (macOS terminals) use the same setup as interactive ones
+[ -r ~/.bashrc ] && . ~/.bashrc

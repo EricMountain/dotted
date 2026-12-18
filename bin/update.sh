@@ -1,22 +1,27 @@
-#!/bin/sh
+#!/bin/bash
 
 set -euo pipefail
 
-# Oh my zsh and p10k #######################################################
-my_zsh_custom=${ZSH_CUSTOM:-~/.oh-my-zsh/custom}
-for x in zsh-syntax-highlighting zsh-autosuggestions; do
-    if [ ! -d ${my_zsh_custom}/plugins/${x} ]; then
-        git clone https://github.com/zsh-users/${x} "${my_zsh_custom}/plugins/${x}"
-    fi
-    git -C "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/${x}" pull
+cd "$(dirname "$0")/.."
+. dotfiles/home/shell/os.sh
+
+# zsh plugins ##############################################################
+for x in ~/.local/share/zsh/plugins/*/; do
+    [ -d "${x}.git" ] && git -C "$x" pull --ff-only
 done
 
-git -C "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k" pull
-
-# MacOS ####################################################################
-if [ "$(uname)" = "Darwin" ]; then
+# Packages #################################################################
+case ${OS_DIST} in
+Apple)
     brew update && brew upgrade && brew upgrade --cask
-fi
+    ;;
+*)
+    # starship from the upstream installer (distro packages update themselves)
+    if [ -x ~/.local/bin/starship ]; then
+        curl -fsSL https://starship.rs/install.sh | sh -s -- -y -b ~/.local/bin
+    fi
+    ;;
+esac
 
 # Local ####################################################################
 if [ -x ~/.local-config.d/update.sh ]; then

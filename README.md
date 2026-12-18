@@ -68,15 +68,39 @@ Make Home/End work properly… except this doesn’t work…
 # cp "${script_dir}/DefaultKeyBinding.dict" ~/Library/KeyBindings
 ```
 
+## Shell setup
+
+bash and zsh share the same configuration; the rc files are thin wrappers.
+
+| File | Purpose |
+| --- | --- |
+| `dotfiles/home/shell/os.sh` | OS detection (`OS_CLASS`, `OS_DIST`, `brew_prefix`), also used by `bin/*.sh` |
+| `dotfiles/home/shell/env.sh` | Environment variables and `PATH` |
+| `dotfiles/home/shell/aliases.sh` | Aliases and functions |
+| `dotfiles/home/shell/kube.sh` | Per-shell kubeconfig copy, kubectl aliases and functions |
+| `dotfiles/home/shell/tools.sh` | fzf, direnv, completions, window title, prompt |
+| `dotfiles/home/bashrc`, `zshrc` | History, key bindings, completion system, zsh plugins |
+| `dotfiles/home/starship.toml` | Prompt, linked to `~/.config/starship.toml` |
+
+The prompt is [starship](https://starship.rs), which also works with git repositories
+using SHA-256 object names (`git init --object-format=sha256`). Adding another shell
+(fish, nushell…) only needs `starship init <shell>` there to get the same prompt.
+
+### Machine-local configuration
+
+`~/.local-config.d` is not in this repo. Files in it are sourced by the rc files:
+
+* `*.rc.sh` (both shells), `*.zsh`, `*.bash`: early, before the shell-specific setup.
+* `post/*.rc.sh`, `post/*.zsh`, `post/*.bash`: at the very end, e.g. for `PATH` entries that must come first.
+* `install.sh`, `update.sh`: run by `bin/install.sh` and `bin/update.sh`.
+
+Blocks that tools manage themselves (marked `BEGIN … MANAGED BLOCK`, or added by an installer)
+stay at the end of `bashrc` / `zshrc`, since the tools re-add them otherwise.
+
 ## Upstream sources
 
-* Oh-my-zsh
-* Powerlevel 10k
+* [starship](https://starship.rs)
+* [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions), [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting)
 * Fonts
-    * Source Code Pro Medium
+    * Caskaydia Cove Nerd Font
     * Delugia Code
-    * Caskaydia Cove
-
-### Git prompt
-
-Includes `git-prompt.sh` from the original [Git source](https://github.com/git/git/blob/master/contrib/completion/git-prompt.sh) with minor modifications (mainly to use Unicode characters outside the ASCII range).

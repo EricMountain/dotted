@@ -1,217 +1,93 @@
-#!/usr/bin/zsh
+# -*- mode: sh -*-
+# ~/.zshrc: thin zsh-specific layer. Everything shared with bash lives in
+# shell/*.sh next to this file; the prompt is starship (~/.config/starship.toml).
 
-# OS detection ################################################################
-if grep -q 'NAME="Ubuntu"' /etc/os-release 2>/dev/null; then
-    OS_CLASS=Linux
-    OS_DIST=Ubuntu
-elif grep -q 'NAME="Arch Linux"' /etc/os-release 2>/dev/null; then
-    OS_CLASS=Linux
-    OS_DIST=ArchLinux
-elif grep -q 'NAME="Fedora Linux"' /etc/os-release 2>/dev/null; then
-    OS_CLASS=Linux
-    OS_DIST=Fedora
-elif [ "$(uname)" = "Darwin" ]; then
-    OS_CLASS=Darwin
-    OS_DIST=Apple
-else
-    echo Unknown OS/distribution.
-    exit 1
-fi
+DOTTED_SHELL=zsh
+DOTTED_DIR=${${(%):-%x}:A:h}
 
-case ${OS_CLASS} in
-Darwin)
-    if [ "$(uname -m)" = "x86_64" ]; then
-        brew_prefix=/usr/local
-    else
-        brew_prefix=/opt/homebrew
-    fi
-    # Make brew-installed take precedence over system binaries
-    export PATH="${brew_prefix}/bin:${brew_prefix}/sbin:${PATH?}"
-    export PATH="${brew_prefix}/opt/coreutils/libexec/gnubin:${PATH}"
-    for x in ${brew_prefix}/opt/gnu-* ${brew_prefix}/opt/make ${brew_prefix}/opt/grep; do
-        export PATH="${x}/libexec/gnubin:${PATH}"
-    done
-    # PyEnv
-    eval "$(pyenv init -)"
-    eval "$(pyenv init --path)"
-    ;;
-esac
+source "${DOTTED_DIR}/shell/os.sh"
+source "${DOTTED_DIR}/shell/env.sh"
 
-# Specific pre-stuff #######################################################
-if [ -d ~/.local-config.d ]; then
-    setopt -o null_glob
-    for x in $(find ~/.local-config.d -name \*.zsh); do
-        source $x
-    done
-    setopt +o null_glob
-fi
-
-# bash #####################################################################
-. ~/.bashrc
-
-# RVM ######################################################################
-# Load RVM into a shell session *as a function*
-[[ -s "$HOME/.rvm/scripts/rvm" ]] && source "$HOME/.rvm/scripts/rvm"
-
-# Load Awesome fonts codepoint mappings ####################################
-setopt -o null_glob
-for x in $(find ${HOME}/.awesome-terminal-fonts/build -name \*.sh); do
-    source $x
+# Machine-local config, early: ~/.local-config.d/**/*.{rc.sh,zsh}
+for _f in $(find ~/.local-config.d -path '*/post' -prune -o \( -name '*.rc.sh' -o -name '*.zsh' \) -print 2>/dev/null | sort); do
+    source "$_f"
 done
-setopt +o null_glob
 
-# Key remapping on Mac #####################################################
+# History ##################################################################
+HISTFILE=~/.zsh_history
+HISTSIZE=1000000000
+SAVEHIST=1000000000
+setopt extended_history hist_find_no_dups hist_ignore_dups hist_ignore_space \
+    hist_verify inc_append_history share_history
 
-# Right-Command (e7) --> Delete (4c)
-# Caps-Lock (39) --> Escape (29)
-# See key table: https://developer.apple.com/library/archive/technotes/tn2450/_index.html
+# Options ##################################################################
+setopt interactive_comments auto_pushd pushd_ignore_dups no_beep
 
-if [ "${OS_DIST}" = "Apple" ]; then
-    hidutil property --set '{"UserKeyMapping":
-        [{"HIDKeyboardModifierMappingSrc":0x7000000e7,
-            "HIDKeyboardModifierMappingDst":0x70000004c}]
-    }' >/dev/null
-fi
+# Key bindings #############################################################
+bindkey -e
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search edit-command-line
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+zle -N edit-command-line
+bindkey '^[[A' up-line-or-beginning-search   # Up: history search on typed prefix
+bindkey '^[OA' up-line-or-beginning-search
+bindkey '^[[B' down-line-or-beginning-search # Down
+bindkey '^[OB' down-line-or-beginning-search
+bindkey '^[[H' beginning-of-line             # Home
+bindkey '^[OH' beginning-of-line
+bindkey '^[[F' end-of-line                   # End
+bindkey '^[OF' end-of-line
+bindkey '^[[3~' delete-char                  # Delete
+bindkey '^[[1;5C' forward-word               # Ctrl-Right
+bindkey '^[[1;5D' backward-word              # Ctrl-Left
+bindkey '^[[Z' reverse-menu-complete         # Shift-Tab
+bindkey '^X^E' edit-command-line
+# Quote URLs automatically when pasting
+autoload -Uz bracketed-paste-magic url-quote-magic
+zle -N bracketed-paste bracketed-paste-magic
+zle -N self-insert url-quote-magic
 
-# No longer need Escape key remapping? Except on the old Intel Mac?
-#          {"HIDKeyboardModifierMappingSrc":0x700000039,
-#           "HIDKeyboardModifierMappingDst":0x700000029}
-
-# Bats test framework ######################################################
-if [ "${OS_DIST}" = "Apple" ]; then
-    export BATS_LIB_PATH=/opt/homebrew/lib
-    export HOMEBREW_NO_ASK=1
-fi
-
-# direnv ###################################################################
-if type direnv >/dev/null 2>&1; then
-    eval "$(direnv hook zsh)"
-fi
-
-# Oh-my-zsh ################################################################
-
-# Path to your oh-my-zsh installation.
-export ZSH="$HOME/.oh-my-zsh"
-
-# See https://github.com/robbyrussell/oh-my-zsh/wiki/Themes
-ZSH_THEME="powerlevel10k/powerlevel10k"
-
-source ~/.p10k.zsh
-
-# Uncomment the following line if pasting URLs and other text is messed up.
-# DISABLE_MAGIC_FUNCTIONS=true
-
-# Which plugins would you like to load?
-# Standard plugins can be found in ~/.oh-my-zsh/plugins/*
-# Custom plugins may be added to ~/.oh-my-zsh/custom/plugins/
-# Example format: plugins=(rails git textmate ruby lighthouse)
-# Add wisely, as too many plugins slow down shell startup.
-# Not used:
-# - history-substring-search: fzf is better
-# - gpg-agent: causes locale errors on shell startup, also maybe not needed
-plugins=(git encode64 docker vscode zsh-syntax-highlighting zsh-autosuggestions)
-
-source $ZSH/oh-my-zsh.sh
-
-# Shell history management
-export HISTFILESIZE=1000000000
-export HISTSIZE=1000000000
-export SAVEHIST=1000000000
-export HISTFILE=~/.zsh_history
-setopt HIST_FIND_NO_DUPS
-setopt inc_append_history
-setopt share_history
-
-# Fix some oh-my-zsh silliness
-export LESS=-FRX
-alias ls='ls --color=auto -G'
-
-# alias overrides ##########################################################
-alias gl='git pull --ff-only'
-alias gpo='git push -u origin "$(git_current_branch)"'
-func list-funcs() {
-    print -l ${(ok)functions} | grep -Ev '^(_zsh|instant_|prompt|p10k|p9k|_|\+|omz_)'
+# Ctrl-O: ranger, cd into its last directory on exit
+ranger-cd-widget() {
+    ranger_cd <"$TTY"
+    zle reset-prompt
 }
+zle -N ranger-cd-widget
+bindkey '^o' ranger-cd-widget
 
-# Fuzzy filtering ##########################################################
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
-
-# ranger ###################################################################
-# From https://gist.github.com/android10/3a061b3a85ad9fd6832ae25efc4381b0
-# Ctrl-O opens zsh at the current location, and on exit, cd into ranger's last location.
-ranger-cd() {
-    tempfile=$(mktemp)
-    ranger --choosedir="$tempfile" "${@:-$(pwd)}" <$TTY
-    test -f "$tempfile" &&
-        if [ "$(cat -- "$tempfile")" != "$(echo -n $(pwd))" ]; then
-            cd -- "$(cat "$tempfile")"
-        fi
-    rm -f -- "$tempfile"
-    # hacky way of transferring over previous command and updating the screen
-    VISUAL=true zle edit-command-line
-}
-zle -N ranger-cd
-bindkey '^o' ranger-cd
-
-# VSCode ###################################################################
-vscode-current-directory() {
-    if which code-insiders >/dev/null 2>&1; then
-        (code-insiders . >/dev/null 2>&1 &)
-    else
-        (code . >/dev/null 2>&1 &)
-    fi
-}
-zle -N vscode-current-directory
-bindkey '^v' vscode-current-directory
+# Ctrl-V: VSCode in the current directory
+vscode-widget() { vscode_current_directory; }
+zle -N vscode-widget
+bindkey '^v' vscode-widget
 
 # Completion ###############################################################
-for x in kubectl ddtool; do
-    if type $x &>/dev/null && $x completion zsh >$TMPDIR/zsh_completion_$$.sh 2>/dev/null; then
-        source $TMPDIR/zsh_completion_$$.sh
-        rm $TMPDIR/zsh_completion_$$.sh
-    fi
-done
+[[ -n "${brew_prefix}" ]] && fpath=("${brew_prefix}/share/zsh/site-functions" $fpath)
+autoload -Uz compinit && compinit
+zmodload zsh/complist
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|=*' 'l:|=*'
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
-# Kube Config ##############################################################
+# Shared aliases, functions, tools and prompt ##############################
+source "${DOTTED_DIR}/shell/aliases.sh"
+source "${DOTTED_DIR}/shell/kube.sh"
+source "${DOTTED_DIR}/shell/tools.sh"
 
-# Contexts stored in ~/.kube/config serve as a template
-if [ ! -e ~/.kube/config ]; then
-    mkdir ~/.kube
-    touch ~/.kube/config
-fi
-
-# Don't touch existing config in case we're re-sourcing
-if [ -z "${KUBECONFIG}" ]; then
-    export KUBECONFIG="$(mktemp ${TMPDIR}/.kube.XXXXXXXXX)"
-    cat ~/.kube/config >>${KUBECONFIG}
-fi
-
-kubeconfig-zshexit-hook() {
-    if [[ "${KUBECONFIG}" != $HOME/.kube/kind-config-kind && ! "${KUBECONFIG}" =~ "${HOME}/protected/.*" ]]; then
-        rm -f ${KUBECONFIG}
-    fi
+list-funcs() {
+    print -l ${(ok)functions} | grep -Ev '^(_|\+|prompt_|starship)'
 }
-zshexit_functions+=(kubeconfig-zshexit-hook)
 
-alias kzap='truncate -s 0 ${KUBECONFIG} && cat ~/.kube/config >> ${KUBECONFIG}'
-alias kind-env='kind get kubeconfig >! ${KUBECONFIG} ; kubectl cluster-info'
-
-if ! type kgo &>/dev/null; then
-    kgo() {
-        if kubectl config use-context ${1} 2>/dev/null; then
-            if [ -n "${2}" ]; then
-                kubectl config set-context $(kubectl config current-context) --namespace=${2}
-            fi
+# Plugins (syntax highlighting must be last) ###############################
+for _p in zsh-autosuggestions zsh-syntax-highlighting; do
+    for _d in ~/.local/share/zsh/plugins/${_p} "${brew_prefix}/share/${_p}" /usr/share/zsh/plugins/${_p} \
+        /usr/share/${_p} ~/.oh-my-zsh/custom/plugins/${_p}; do
+        if [[ -r ${_d}/${_p}.zsh ]]; then
+            source ${_d}/${_p}.zsh
+            break
         fi
-    }
-fi
-
-# GPG ######################################################################
-# Required for pin entry
-export GPG_TTY=$(tty)
-
-# Docker ###################################################################
-[ -f $HOME/.docker/init-zsh.sh ] && source $HOME/.docker/init-zsh.sh
+    done
+done
+unset _p _d _f
 
 # Datadog stuff that leaks #################################################
 
@@ -292,11 +168,13 @@ export GOPROXY="https://depot-read-api-go.us1.ddbuild.io/magicmirror/magicmirror
 # Trajectory - AI coding agent observability
 export PATH="/Users/eric.mountain/.trajectory/bin:$PATH"
 
-# Ensure all dogbrew binaries are first in PATH
-export PATH="/opt/dogbrew/shims/bin:/opt/dogbrew/bin:$PATH"
-
 path=(/opt/dogbrew/shims/bin /opt/dogbrew/bin ${${path:#/opt/dogbrew/shims/bin}:#/opt/dogbrew/bin}); fpath=(/opt/dogbrew/share/zsh/site-functions ${fpath:#/opt/dogbrew/share/zsh/site-functions}); case ":${MANPATH-}:" in *:'/opt/dogbrew/share/man':*) ;; *) export MANPATH='/opt/dogbrew/share/man':${MANPATH-} ;; esac # dogbrew shell setup
 
 fi
 # End of Datadog pieces that leak ##########################################
 
+# Machine-local config, late: ~/.local-config.d/post/*.{rc.sh,zsh}
+for _f in $(find ~/.local-config.d/post \( -name '*.rc.sh' -o -name '*.zsh' \) 2>/dev/null | sort); do
+    source "$_f"
+done
+unset _f
