@@ -1,50 +1,78 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
-# Two-line prompt, translated from the old powerlevel10k setup:
-#   [user@host] dir git status duration ............ jobs venv kube tf ranger time
+# Two-line prompt, in the spirit of the pastel-powerline preset. The first line is
+# two independent bubbles, rounded at each end:
+#   (user@host > dir > git > status > duration)      (jobs > venv > kube > tf > ranger > time)
 #   $
 # Right-hand items sit on the first line via $fill, so the layout is identical
 # in every shell (starship's right_format is not supported by bash).
+#
+# Most segments are optional, so each one draws the arrow leading into it, using
+# prev_bg (the background of whatever was displayed before it). The first colour of
+# each bubble is always present, which is what lets the rounded cap match it.
+# Glyphs: U+E0B6 left cap, U+E0B0 arrow, U+E0B4 right cap (needs a Nerd Font).
 format = """
-$username$hostname$directory$git_branch$git_commit$git_state$git_status$status$cmd_duration\
+[](fg:plum)$username$hostname\
+$directory$git_branch$git_commit$git_state$git_status$status$cmd_duration\
+[](fg:prev_bg)\
 $fill\
-$jobs$python$kubernetes$terraform${env_var.RANGER_LEVEL}$time
+[](fg:navy)[ ](bg:navy)\
+$jobs$python$kubernetes$terraform${env_var.RANGER_LEVEL}$time\
+[](fg:prev_bg)
 $character"""
+palette = 'pastel'
 add_newline = true
 command_timeout = 1000
+
+[palettes.pastel]
+ink = '#2B2135'    # text on light segments
+paper = '#FFF7F0'  # text on dark segments
+plum = '#9A348E'
+rose = '#E58FA3'
+peach = '#FCC09D'
+butter = '#F6D77A'
+mint = '#A8D5A2'
+sky = '#86BBD8'
+orchid = '#D9A5D6'
+navy = '#33658A'
+red = '#C8324B'
+orange = '#F4934A'
+violet = '#7E57B5'
+night = '#2B2B3A'
 
 [fill]
 symbol = ' '
 
 # Only shown over SSH or as root
 [username]
-format = '[$user]($style)@'
-style_user = '230'
-style_root = 'bold 178'
+format = '[ $user ]($style)'
+style_user = 'fg:paper bg:plum'
+style_root = 'bold fg:butter bg:plum'
 
 [hostname]
 ssh_only = true
-format = '[$hostname]($style) '
-style = '230'
+format = '[@$hostname ]($style)'
+style = 'fg:paper bg:plum'
 
 [directory]
 truncation_length = 8
 truncate_to_repo = false
 truncation_symbol = '…/'
-style = '69'
-before_repo_root_style = '69'
-repo_root_style = 'bold 118'
-read_only = ''
-format = '[$path]($style)[$read_only]($read_only_style) '
-repo_root_format = '[$before_root_path]($before_repo_root_style)[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style) '
+style = 'fg:ink bg:rose'
+before_repo_root_style = 'fg:ink bg:rose'
+repo_root_style = 'bold fg:ink bg:rose'
+read_only = ' '
+read_only_style = 'fg:red bg:rose'
+format = '[](fg:plum bg:rose)[ $path]($style)[$read_only]($read_only_style)[ ](bg:rose)'
+repo_root_format = '[](fg:plum bg:rose)[ $before_root_path]($before_repo_root_style)[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style)[ ](bg:rose)'
 
 # Git ######################################################################
 # Repos with --object-format=sha256 are supported. Status uses gitoxide; set
 # git_status.use_git_executable = true to use the git binary instead.
 [git_branch]
 symbol = " "
-format = '[$symbol$branch(:$remote_branch)]($style) '
-style = '76'
+format = '[](fg:prev_bg bg:peach)[ $symbol$branch(:$remote_branch) ]($style)'
+style = 'fg:ink bg:peach'
 truncation_length = 52
 
 [git_commit]
@@ -52,43 +80,43 @@ only_detached = true
 commit_hash_length = 8
 tag_disabled = false
 tag_symbol = "  "
-format = '[\(${hash}${tag}\)]($style) '
-style = '76'
+format = '[\(${hash}${tag}\) ]($style)'
+style = 'fg:ink bg:peach'
 
 [git_state]
-format = '[$state( $progress_current/$progress_total)]($style) '
-style = 'bold 196'
+format = '[$state( $progress_current/$progress_total) ]($style)'
+style = 'bold fg:red bg:peach'
 
 [git_status]
 format = '($ahead_behind$stashed$conflicted$staged$renamed$deleted$modified$untracked)'
 style = ''
-ahead = "[⇡${count}](76) "
-behind = "[⇣${count}](76) "
-diverged = "[⇣${behind_count}⇡${ahead_count}](76) "
-stashed = "[ ${count}](76) "
-conflicted = "[~${count}](196) "
-staged = "[ ${count}](178) "
-renamed = "[» ${count}](178) "
-deleted = "[✘ ${count}](178) "
-modified = "[ ${count}](178) "
-untracked = "[ ${count}](39) "
+ahead = "[⇡${count} ](fg:ink bg:peach)"
+behind = "[⇣${count} ](fg:ink bg:peach)"
+diverged = "[⇣${behind_count}⇡${ahead_count} ](fg:ink bg:peach)"
+stashed = "[ ${count} ](fg:ink bg:peach)"
+conflicted = "[~${count} ](bold fg:red bg:peach)"
+staged = "[ ${count} ](fg:ink bg:peach)"
+renamed = "[» ${count} ](fg:ink bg:peach)"
+deleted = "[✘ ${count} ](fg:ink bg:peach)"
+modified = "[ ${count} ](fg:ink bg:peach)"
+untracked = "[ ${count} ](fg:ink bg:peach)"
 
 # Last command #############################################################
 [status]
 disabled = false
-format = '[↵ $int( $signal_name)]($style) '
+format = '[](fg:prev_bg bg:red)[ ↵ $int( $signal_name) ]($style)'
 pipestatus = true
-pipestatus_format = '[↵ $pipestatus]($style) '
+pipestatus_format = '[](fg:prev_bg bg:red)[ ↵ $pipestatus ]($style)'
 pipestatus_segment_format = '$status'
 pipestatus_separator = '|'
 recognize_signal_code = true
 map_symbol = false
-style = 'fg:226 bg:160'
+style = 'bold fg:paper bg:red'
 
 [cmd_duration]
 min_time = 3_000
-format = '[$duration]($style) '
-style = '208'
+format = '[](fg:prev_bg bg:butter)[ $duration ]($style)'
+style = 'fg:ink bg:butter'
 
 [character]
 success_symbol = '[\$](76)'
@@ -98,46 +126,47 @@ vimcmd_symbol = '[❮](76)'
 # Right-hand side ##########################################################
 [jobs]
 symbol = ""
-format = '[$symbol$number]($style) '
+format = '[](fg:prev_bg bg:mint)[ $symbol$number ]($style)'
 number_threshold = 2
-style = '70'
+style = 'fg:ink bg:mint'
 
 # Active virtualenv, or the pyenv version set by a .python-version file
 [python]
 detect_extensions = []
 detect_files = ['.python-version']
 pyenv_version_name = false
-format = '[${symbol}(${version} )(\($virtualenv\) )]($style)'
+format = '[](fg:prev_bg bg:butter)[ ${symbol}(${version} )(\($virtualenv\) )]($style)'
 symbol = " "
-style = '220'
+style = 'fg:ink bg:butter'
 
 [kubernetes]
 disabled = false
 symbol = "⎈ "
-format = '[ $symbol$context( \($namespace\)) ]($style) '
-style = 'fg:230 bg:165'
+# The background varies with the context, so the arrow takes it from $style
+format = '[]($style fg:prev_bg)[ $symbol$context( \($namespace\)) ]($style)'
+style = 'fg:ink bg:orchid'
 # First match wins; patterns are regexes on the context name.
 contexts = [
-    { context_pattern = '.*\.prod\..*', style = 'fg:230 bg:196' },
-    { context_pattern = '.*\.ddbuild\..*', style = 'fg:230 bg:96' },
-    { context_pattern = '.*\.blue(/.*)?', style = 'fg:230 bg:196' },
-    { context_pattern = '(snowver|muk|elysium|chillpenguin|biscuits)\..*', style = 'fg:black bg:118' },
-    { context_pattern = '.*\.staging\..*', style = 'fg:230 bg:202' },
-    { context_pattern = 'kind-kind.*', style = 'fg:118 bg:black' },
-    { context_pattern = 'plain.*\.us1\..*\.dog.*', style = 'fg:230 bg:196' },
-    { context_pattern = 'plain.*\.us1-build\..*\.dog.*', style = 'fg:230 bg:96' },
+    { context_pattern = '.*\.prod\..*', style = 'fg:paper bg:red' },
+    { context_pattern = '.*\.ddbuild\..*', style = 'fg:paper bg:violet' },
+    { context_pattern = '.*\.blue(/.*)?', style = 'fg:paper bg:red' },
+    { context_pattern = '(snowver|muk|elysium|chillpenguin|biscuits)\..*', style = 'fg:ink bg:mint' },
+    { context_pattern = '.*\.staging\..*', style = 'fg:ink bg:orange' },
+    { context_pattern = 'kind-kind.*', style = 'fg:mint bg:night' },
+    { context_pattern = 'plain.*\.us1\..*\.dog.*', style = 'fg:paper bg:red' },
+    { context_pattern = 'plain.*\.us1-build\..*\.dog.*', style = 'fg:paper bg:violet' },
 ]
 
 [terraform]
-format = '[$symbol$workspace]($style) '
-style = '38'
+format = '[](fg:prev_bg bg:sky)[ $symbol$workspace ]($style)'
+style = 'fg:ink bg:sky'
 
 [env_var.RANGER_LEVEL]
-format = '[ranger]($style) '
-style = '178'
+format = '[](fg:prev_bg bg:peach)[ ranger ]($style)'
+style = 'fg:ink bg:peach'
 
 [time]
 disabled = false
 time_format = '%H:%M:%S'
-format = '[$time]($style)'
-style = '249'
+format = '[](fg:prev_bg bg:navy)[ $time ]($style)'
+style = 'fg:paper bg:navy'
