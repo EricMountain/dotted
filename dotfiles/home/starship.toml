@@ -39,6 +39,7 @@ red = '#C8324B'
 orange = '#F4934A'
 violet = '#7E57B5'
 night = '#2B2B3A'
+lightgreen = '#81f874'
 
 [fill]
 symbol = ' '
@@ -121,7 +122,8 @@ style = 'fg:ink bg:butter'
 
 [character]
 # A bubble of its own, coloured by the exit code of the last command
-success_symbol = '[](fg:76)[\$ ](bold fg:ink bg:76)[](fg:76)'
+#success_symbol = '[](fg:76)[\$ ](bold fg:ink bg:76)[](fg:76)'
+success_symbol = '[](fg:lightgreen)[\$ ](bold fg:ink bg:lightgreen)[](fg:lightgreen)'
 error_symbol = '[](fg:196)[\$ ](bold fg:paper bg:196)[](fg:196)'
 vimcmd_symbol = '[](fg:76)[❮ ](bold fg:ink bg:76)[](fg:76)'
 
