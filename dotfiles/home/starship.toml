@@ -157,8 +157,6 @@ contexts = [
     { context_pattern = '(snowver|muk|elysium|chillpenguin|biscuits)\..*', style = 'fg:ink bg:mint' },
     { context_pattern = '.*\.staging\..*', style = 'fg:ink bg:orange' },
     { context_pattern = 'kind-kind.*', style = 'fg:mint bg:night' },
-    { context_pattern = 'plain.*\.us1\..*\.dog.*', style = 'fg:paper bg:red' },
-    { context_pattern = 'plain.*\.us1-build\..*\.dog.*', style = 'fg:paper bg:violet' },
 ]
 
 [terraform]
