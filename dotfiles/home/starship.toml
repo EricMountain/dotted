@@ -3,7 +3,7 @@
 # Two-line prompt, in the spirit of the pastel-powerline preset. The first line is
 # two independent bubbles, rounded at each end:
 #   (user@host > dir > git > status > duration)      (jobs > venv > kube > tf > ranger > time)
-#   $
+#   ($ >
 # Right-hand items sit on the first line via $fill, so the layout is identical
 # in every shell (starship's right_format is not supported by bash).
 #
@@ -12,7 +12,7 @@
 # each bubble is always present, which is what lets the rounded cap match it.
 # Glyphs: U+E0B6 left cap, U+E0B0 arrow, U+E0B4 right cap (needs a Nerd Font).
 format = """
-[](fg:plum)$username$hostname\
+[](fg:plum)([ ](bg:plum)$username$hostname[ ](bg:plum))\
 $directory$git_branch$git_commit$git_state$git_status$status$cmd_duration\
 [](fg:prev_bg)\
 $fill\
@@ -43,15 +43,16 @@ night = '#2B2B3A'
 [fill]
 symbol = ' '
 
-# Only shown over SSH or as root
+# Only shown over SSH or as root. The padding around user@host is in the top-level
+# format, so that there is none between the two.
 [username]
-format = '[ $user ]($style)'
+format = '[$user]($style)'
 style_user = 'fg:paper bg:plum'
 style_root = 'bold fg:butter bg:plum'
 
 [hostname]
 ssh_only = true
-format = '[@$hostname ]($style)'
+format = '[@$hostname]($style)'
 style = 'fg:paper bg:plum'
 
 [directory]
@@ -119,9 +120,10 @@ format = '[](fg:prev_bg bg:butter)[ $duration ]($style)'
 style = 'fg:ink bg:butter'
 
 [character]
-success_symbol = '[\$](76)'
-error_symbol = '[\$](196)'
-vimcmd_symbol = '[❮](76)'
+# A bubble of its own, coloured by the exit code of the last command
+success_symbol = '[](fg:76)[\$ ](bold fg:ink bg:76)[](fg:76)'
+error_symbol = '[](fg:196)[\$ ](bold fg:paper bg:196)[](fg:196)'
+vimcmd_symbol = '[](fg:76)[❮ ](bold fg:ink bg:76)[](fg:76)'
 
 # Right-hand side ##########################################################
 [jobs]
